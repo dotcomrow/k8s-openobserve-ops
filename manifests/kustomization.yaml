@@ -4,3 +4,5 @@ resources:
   - openobserve-omsa-vault.yaml
   - openobserve-proxmox-metrics.yaml
   - openobserve-omsa-provisioner.yaml
+  - openobserve-proxmox-dashboards.yaml
+  - openobserve-proxmox-dashboard-import.yaml
