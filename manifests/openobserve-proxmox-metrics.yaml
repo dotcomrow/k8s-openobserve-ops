@@ -1,0 +1,89 @@
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: openobserve-proxmox-bootstrap
+  namespace: openobserve
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: openobserve-proxmox-ca
+  namespace: openobserve
+spec:
+  isCA: true
+  commonName: Suncoast OpenObserve Proxmox Metrics CA
+  secretName: openobserve-proxmox-ca
+  duration: 43800h
+  renewBefore: 2160h
+  privateKey:
+    rotationPolicy: Never
+  issuerRef:
+    name: openobserve-proxmox-bootstrap
+    kind: Issuer
+---
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: openobserve-proxmox-ca
+  namespace: openobserve
+spec:
+  ca:
+    secretName: openobserve-proxmox-ca
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: openobserve-proxmox-metrics
+  namespace: openobserve
+spec:
+  secretName: openobserve-proxmox-metrics-tls
+  dnsNames:
+    - openobserve-metrics.internal.suncoast.systems
+  privateKey:
+    rotationPolicy: Always
+  issuerRef:
+    name: openobserve-proxmox-ca
+    kind: Issuer
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: openobserve-proxmox-metrics
+  namespace: openobserve
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/whitelist-source-range: 10.0.0.1/32
+    nginx.ingress.kubernetes.io/proxy-body-size: 4m
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - openobserve-metrics.internal.suncoast.systems
+      secretName: openobserve-proxmox-metrics-tls
+  rules:
+    - host: openobserve-metrics.internal.suncoast.systems
+      http:
+        paths:
+          - path: /api/default/prometheus/api/v1/write
+            pathType: Exact
+            backend:
+              service:
+                name: openobserve-router
+                port:
+                  number: 5080
+          - path: /api/default/v1/logs
+            pathType: Exact
+            backend:
+              service:
+                name: openobserve-router
+                port:
+                  number: 5080
+          - path: /api/default/v1/traces
+            pathType: Exact
+            backend:
+              service:
+                name: openobserve-router
+                port:
+                  number: 5080
