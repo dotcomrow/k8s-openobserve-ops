@@ -1,0 +1,191 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: openobserve-proxmox-dashboard-importer
+  namespace: openobserve
+data:
+  import.py: |
+    import json
+    import os
+    import sys
+    import time
+    from datetime import datetime, timezone
+    from pathlib import Path
+    from urllib.error import HTTPError, URLError
+    from urllib.parse import quote, urlencode
+    from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
+
+
+    class NoRedirect(HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            return None
+
+
+    def contains(actual, desired):
+        """Compare catalog fields while allowing defaults added by OpenObserve."""
+        if isinstance(desired, dict):
+            return isinstance(actual, dict) and all(
+                key in actual and contains(actual[key], value)
+                for key, value in desired.items()
+            )
+        if isinstance(desired, list):
+            return isinstance(actual, list) and len(actual) == len(desired) and all(
+                contains(current, expected) for current, expected in zip(actual, desired)
+            )
+        return actual == desired
+
+
+    def reconcile(catalog):
+        origin = os.environ["OPENOBSERVE_URL"].rstrip("/")
+        auth = os.environ["OO_AUTH_HEADER"]
+        if not auth:
+            raise ValueError("OpenObserve bootstrap credential is empty")
+        headers = {"Authorization": auth, "Content-Type": "application/json"}
+        opener = build_opener(ProxyHandler({}), NoRedirect())
+
+        def request(path, *, method="GET", body=None, **params):
+            url = origin + path
+            if params:
+                url += "?" + urlencode(params)
+            data = json.dumps(body).encode() if body is not None else None
+            req = Request(url, headers=headers, data=data, method=method)
+            with opener.open(req, timeout=10) as response:
+                return json.load(response)
+
+        folders = "/api/v2/default/folders/dashboards"
+        deadline = time.monotonic() + 120
+        while True:
+            try:
+                visible_folders = request(folders)["list"]
+                break
+            except HTTPError as exc:
+                if exc.code < 500:
+                    raise
+            except (URLError, TimeoutError):
+                pass
+            if time.monotonic() >= deadline:
+                raise TimeoutError("OpenObserve dashboard API did not become ready")
+            time.sleep(5)
+
+        folder = next((item for item in visible_folders if item["name"] == "Proxmox"), None)
+        if folder is None:
+            folder = request(folders, method="POST", body={
+                "name": "Proxmox",
+                "description": "Infrastructure and hardware dashboards managed by OpenObserve platform operations.",
+            })
+        folder_id = folder["folderId"]
+        endpoint = "/api/default/dashboards"
+        installed = request(endpoint, folder=folder_id)["dashboards"]
+
+        for dashboard in catalog:
+            title = dashboard["title"]
+            matching = [item for item in installed if item["title"] == title]
+            if len(matching) > 1:
+                raise ValueError(f"Multiple dashboards match {title!r} in the Proxmox folder")
+            if not matching:
+                created = datetime.now(timezone.utc).isoformat()
+                request(endpoint, method="POST", body={**dashboard, "created": created}, folder=folder_id)
+                print(f"Created {title}")
+                continue
+
+            dashboard_id = matching[0]["dashboard_id"]
+            path = f"{endpoint}/{quote(dashboard_id, safe='')}"
+            current = request(path, folder=folder_id)
+            version = f"v{current['version']}"
+            existing = current[version]
+            if contains(existing, dashboard):
+                print(f"Current {title}")
+                continue
+
+            metadata = {
+                "dashboardId": dashboard_id,
+                "created": existing["created"],
+                "owner": existing["owner"],
+                "role": existing["role"],
+            }
+            request(path, method="PUT", body={**dashboard, **metadata}, folder=folder_id, hash=current["hash"])
+            print(f"Updated {title}")
+
+        confirmed = request(endpoint, folder=folder_id)["dashboards"]
+        for dashboard in catalog:
+            if sum(item["title"] == dashboard["title"] for item in confirmed) != 1:
+                raise ValueError(f"Could not verify imported dashboard {dashboard['title']!r}")
+        print(f"Verified {len(catalog)} dashboards in the Proxmox folder")
+
+
+    def main():
+        files = sorted(Path(sys.argv[1]).glob("*.dashboard.json"))
+        catalog = [json.loads(file.read_text()) for file in files]
+        if not catalog or len({item["title"] for item in catalog}) != len(catalog):
+            raise ValueError("Dashboard catalog must contain a unique set of titles")
+        reconcile(catalog)
+
+
+    if __name__ == "__main__":
+        try:
+            main()
+        except HTTPError as exc:
+            print(f"Dashboard API request returned HTTP {exc.code}", file=sys.stderr)
+            sys.exit(1)
+        except (OSError, ValueError, KeyError) as exc:
+            print(f"Dashboard import failed: {exc}", file=sys.stderr)
+            sys.exit(1)
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: openobserve-proxmox-dashboard-import
+  namespace: openobserve
+  annotations:
+    argocd.argoproj.io/sync-options: Force=true,Replace=true
+    argocd.argoproj.io/sync-wave: '2'
+spec:
+  activeDeadlineSeconds: 420
+  backoffLimit: 1
+  template:
+    spec:
+      automountServiceAccountToken: false
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: import
+          image: python:3.12-alpine
+          command: ["python3", "-Bu", "/opt/import/import.py", "/opt/dashboards"]
+          env:
+            - name: OPENOBSERVE_URL
+              value: http://openobserve-router.openobserve.svc.cluster.local:5080
+            - name: OO_AUTH_HEADER
+              valueFrom:
+                secretKeyRef:
+                  name: oo-auth
+                  key: OO_AUTH_HEADER
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            readOnlyRootFilesystem: true
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+          volumeMounts:
+            - name: importer
+              mountPath: /opt/import
+              readOnly: true
+            - name: dashboards
+              mountPath: /opt/dashboards
+              readOnly: true
+      volumes:
+        - name: importer
+          configMap:
+            name: openobserve-proxmox-dashboard-importer
+        - name: dashboards
+          configMap:
+            name: openobserve-proxmox-dashboards

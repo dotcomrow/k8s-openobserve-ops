@@ -1,0 +1,1978 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: openobserve-proxmox-dashboards
+  namespace: openobserve
+data:
+  cpu_metrics_dashboard.dashboard.json: |
+    {
+      "version": 5,
+      "title": "CPU Metrics",
+      "description": "CPU share by mode on Proxmox hosts.",
+      "defaultDatetimeDuration": {
+        "type": "relative",
+        "relativeTimePeriod": "1h"
+      },
+      "variables": {
+        "list": [],
+        "showDynamicFilters": true
+      },
+      "tabs": [
+        {
+          "tabId": "overview",
+          "name": "Overview",
+          "panels": [
+            {
+              "id": "proxmox-21078",
+              "type": "line",
+              "title": "CPU Usage (System)",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "100 * rate(proxmox_node_cpustat_system_seconds_total{proxmox_host!=\"\"}[5m]) / (rate(proxmox_node_cpustat_user_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_nice_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_system_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_idle_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_iowait_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_irq_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_softirq_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_steal_seconds_total{proxmox_host!=\"\"}[5m]))",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_node_cpustat_system_seconds_total", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host}"}
+                }
+              ],
+              "layout": {"h": 8, "w": 16, "x": 0, "y": 0, "i": 21078},
+              "config": {"show_legends": true, "unit": "percent"}
+            },
+            {
+              "id": "proxmox-54643",
+              "type": "line",
+              "title": "CPU Usage (User)",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "100 * rate(proxmox_node_cpustat_user_seconds_total{proxmox_host!=\"\"}[5m]) / (rate(proxmox_node_cpustat_user_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_nice_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_system_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_idle_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_iowait_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_irq_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_softirq_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_steal_seconds_total{proxmox_host!=\"\"}[5m]))",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_node_cpustat_user_seconds_total", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host}"}
+                }
+              ],
+              "layout": {"h": 8, "w": 16, "x": 16, "y": 0, "i": 54643},
+              "config": {"show_legends": true, "unit": "percent"}
+            },
+            {
+              "id": "proxmox-33251",
+              "type": "line",
+              "title": "CPU Usage (Active)",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "100 * (1 - rate(proxmox_node_cpustat_idle_seconds_total{proxmox_host!=\"\"}[5m]) / (rate(proxmox_node_cpustat_user_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_nice_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_system_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_idle_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_iowait_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_irq_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_softirq_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_steal_seconds_total{proxmox_host!=\"\"}[5m])))",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_node_cpustat_idle_seconds_total", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host}"}
+                }
+              ],
+              "layout": {"h": 8, "w": 16, "x": 32, "y": 0, "i": 33251},
+              "config": {"show_legends": true, "unit": "percent"}
+            }
+          ]
+        }
+      ]
+    }
+  disk_metrics_dashboard.dashboard.json: |
+    {
+      "version": 5,
+      "title": "Disk Metrics",
+      "description": "Capacity for each Proxmox root filesystem and configured storage pool.",
+      "defaultDatetimeDuration": {
+        "type": "relative",
+        "relativeTimePeriod": "1h"
+      },
+      "variables": {
+        "list": [],
+        "showDynamicFilters": true
+      },
+      "tabs": [
+        {
+          "tabId": "overview",
+          "name": "Overview",
+          "panels": [
+            {
+              "id": "proxmox-90569",
+              "type": "line",
+              "title": "Disk Used",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "proxmox_node_blockstat_used_bytes{proxmox_host!=\"\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_node_blockstat_used_bytes", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / root"}
+                },
+                {
+                  "query": "proxmox_storage_used_bytes{proxmox_host!=\"\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_storage_used_bytes", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {storage}"}
+                }
+              ],
+              "layout": {"h": 8, "w": 16, "x": 0, "y": 0, "i": 90569},
+              "config": {"show_legends": true, "unit": "bytes"}
+            },
+            {
+              "id": "proxmox-88956",
+              "type": "line",
+              "title": "Disk Free",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "proxmox_node_blockstat_bavail_bytes{proxmox_host!=\"\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_node_blockstat_bavail_bytes", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / root"}
+                },
+                {
+                  "query": "proxmox_storage_avail_bytes{proxmox_host!=\"\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_storage_avail_bytes", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {storage}"}
+                }
+              ],
+              "layout": {"h": 8, "w": 16, "x": 16, "y": 0, "i": 88956},
+              "config": {"show_legends": true, "unit": "bytes"}
+            },
+            {
+              "id": "proxmox-60388",
+              "type": "line",
+              "title": "Disk Used Percent",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "proxmox_node_blockstat_used_bytes{proxmox_host!=\"\"} / proxmox_node_blockstat_blocks_bytes{proxmox_host!=\"\"} * 100",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_node_blockstat_used_bytes", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / root"}
+                },
+                {
+                  "query": "proxmox_storage_used_bytes{proxmox_host!=\"\"} / proxmox_storage_total_bytes{proxmox_host!=\"\"} * 100",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_storage_used_bytes", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {storage}"}
+                }
+              ],
+              "layout": {"h": 8, "w": 16, "x": 32, "y": 0, "i": 60388},
+              "config": {"show_legends": true, "unit": "percent"}
+            }
+          ]
+        }
+      ]
+    }
+  ipmi_metrics_dashboard.dashboard.json: |
+    {
+      "version": 5,
+      "title": "IPMI Sensor Dashboard",
+      "description": "IPMI readings from the hardware exporter. A sensor has no data when the BMC or exporter does not supply that reading.",
+      "defaultDatetimeDuration": {
+        "type": "relative",
+        "relativeTimePeriod": "1h"
+      },
+      "variables": {
+        "list": [],
+        "showDynamicFilters": true
+      },
+      "tabs": [
+        {
+          "tabId": "sensor-state",
+          "name": "Sensor State",
+          "panels": [
+            {
+              "id": "proxmox-32349",
+              "type": "line",
+              "title": "Cmos Battery",
+              "description": "Discrete state as reported by ipmi_exporter.",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "ipmi_sensor_state{proxmox_host!=\"\",name=~\"(?i)cmos battery[ ]*\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "ipmi_sensor_state", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({id})"}
+                }
+              ],
+              "layout": {"x": 0, "w": 16, "y": 0, "h": 7, "i": 32349},
+              "config": {"show_legends": true}
+            },
+            {
+              "id": "proxmox-10423",
+              "type": "line",
+              "title": "Cpu 1.8 Pll Pg",
+              "description": "Discrete state as reported by ipmi_exporter.",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "ipmi_sensor_state{proxmox_host!=\"\",name=~\"(?i)cpu 1[.]8 pll pg[ ]*\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "ipmi_sensor_state", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({id})"}
+                }
+              ],
+              "layout": {"x": 16, "w": 16, "y": 0, "h": 7, "i": 10423},
+              "config": {"show_legends": true}
+            },
+            {
+              "id": "proxmox-79581",
+              "type": "line",
+              "title": "Fan Redundancy",
+              "description": "Discrete state as reported by ipmi_exporter.",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "ipmi_sensor_state{proxmox_host!=\"\",name=~\"(?i)fan redundancy[ ]*\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "ipmi_sensor_state", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({id})"}
+                }
+              ],
+              "layout": {"x": 32, "w": 16, "y": 0, "h": 7, "i": 79581},
+              "config": {"show_legends": true}
+            },
+            {
+              "id": "proxmox-21277",
+              "type": "line",
+              "title": "Intrusion",
+              "description": "Discrete state as reported by ipmi_exporter.",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "ipmi_sensor_state{proxmox_host!=\"\",name=~\"(?i)intrusion[ ]*\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "ipmi_sensor_state", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({id})"}
+                }
+              ],
+              "layout": {"x": 0, "w": 16, "y": 7, "h": 7, "i": 21277},
+              "config": {"show_legends": true}
+            },
+            {
+              "id": "proxmox-70420",
+              "type": "line",
+              "title": "Io Riser Pres",
+              "description": "Discrete state as reported by ipmi_exporter.",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "ipmi_sensor_state{proxmox_host!=\"\",name=~\"(?i)io riser pres[ ]*\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "ipmi_sensor_state", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({id})"}
+                }
+              ],
+              "layout": {"x": 16, "w": 16, "y": 7, "h": 7, "i": 70420},
+              "config": {"show_legends": true}
+            },
+            {
+              "id": "proxmox-58357",
+              "type": "line",
+              "title": "Vio 13 Pg",
+              "description": "Discrete state as reported by ipmi_exporter.",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "ipmi_sensor_state{proxmox_host!=\"\",name=~\"(?i)vio 13 pg[ ]*\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "ipmi_sensor_state", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({id})"}
+                }
+              ],
+              "layout": {"x": 32, "w": 16, "y": 7, "h": 7, "i": 58357},
+              "config": {"show_legends": true}
+            },
+            {
+              "id": "proxmox-67792",
+              "type": "line",
+              "title": "Vio 24 Pg",
+              "description": "Discrete state as reported by ipmi_exporter.",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "ipmi_sensor_state{proxmox_host!=\"\",name=~\"(?i)vio 24 pg[ ]*\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "ipmi_sensor_state", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({id})"}
+                }
+              ],
+              "layout": {"x": 0, "w": 16, "y": 14, "h": 7, "i": 67792},
+              "config": {"show_legends": true}
+            },
+            {
+              "id": "proxmox-24870",
+              "type": "line",
+              "title": "Heatsink Pres",
+              "description": "Discrete state as reported by ipmi_exporter.",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "ipmi_sensor_state{proxmox_host!=\"\",name=~\"(?i)heatsink pres[ ]*\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "ipmi_sensor_state", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({id})"}
+                }
+              ],
+              "layout": {"x": 16, "w": 16, "y": 14, "h": 7, "i": 24870},
+              "config": {"show_legends": true}
+            },
+            {
+              "id": "proxmox-59423",
+              "type": "line",
+              "title": "Idrac6 Ent Pres",
+              "description": "Discrete state as reported by ipmi_exporter.",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "ipmi_sensor_state{proxmox_host!=\"\",name=~\"(?i)idrac6 ent pres[ ]*\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "ipmi_sensor_state", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({id})"}
+                }
+              ],
+              "layout": {"x": 32, "w": 16, "y": 14, "h": 7, "i": 59423},
+              "config": {"show_legends": true}
+            },
+            {
+              "id": "proxmox-44794",
+              "type": "line",
+              "title": "Pcie Riser Pres",
+              "description": "Discrete state as reported by ipmi_exporter.",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "ipmi_sensor_state{proxmox_host!=\"\",name=~\"(?i)pcie riser pres[ ]*\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "ipmi_sensor_state", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({id})"}
+                }
+              ],
+              "layout": {"x": 0, "w": 16, "y": 21, "h": 7, "i": 44794},
+              "config": {"show_legends": true}
+            },
+            {
+              "id": "proxmox-3275",
+              "type": "line",
+              "title": "Riser Config",
+              "description": "Discrete state as reported by ipmi_exporter.",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "ipmi_sensor_state{proxmox_host!=\"\",name=~\"(?i)riser config[ ]*\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "ipmi_sensor_state", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({id})"}
+                }
+              ],
+              "layout": {"x": 16, "w": 16, "y": 21, "h": 7, "i": 3275},
+              "config": {"show_legends": true}
+            },
+            {
+              "id": "proxmox-95479",
+              "type": "line",
+              "title": "Stor Adapt Pres",
+              "description": "Discrete state as reported by ipmi_exporter.",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "ipmi_sensor_state{proxmox_host!=\"\",name=~\"(?i)stor adapt pres[ ]*\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "ipmi_sensor_state", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({id})"}
+                }
+              ],
+              "layout": {"x": 32, "w": 16, "y": 21, "h": 7, "i": 95479},
+              "config": {"show_legends": true}
+            },
+            {
+              "id": "proxmox-17927",
+              "type": "line",
+              "title": "Usb Cable Pres",
+              "description": "Discrete state as reported by ipmi_exporter.",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "ipmi_sensor_state{proxmox_host!=\"\",name=~\"(?i)usb cable pres[ ]*\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "ipmi_sensor_state", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({id})"}
+                }
+              ],
+              "layout": {"x": 0, "w": 16, "y": 28, "h": 7, "i": 17927},
+              "config": {"show_legends": true}
+            },
+            {
+              "id": "proxmox-1719",
+              "type": "line",
+              "title": "Ps Redundancy",
+              "description": "Discrete state as reported by ipmi_exporter.",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "ipmi_sensor_state{proxmox_host!=\"\",name=~\"(?i)ps redundancy[ ]*\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "ipmi_sensor_state", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({id})"}
+                }
+              ],
+              "layout": {"x": 16, "w": 16, "y": 28, "h": 7, "i": 1719},
+              "config": {"show_legends": true}
+            },
+            {
+              "id": "proxmox-63235",
+              "type": "line",
+              "title": "Os Watchdog",
+              "description": "Discrete state as reported by ipmi_exporter.",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "ipmi_sensor_state{proxmox_host!=\"\",name=~\"(?i)os watchdog[ ]*\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "ipmi_sensor_state", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({id})"}
+                }
+              ],
+              "layout": {"x": 32, "w": 16, "y": 28, "h": 7, "i": 63235},
+              "config": {"show_legends": true}
+            },
+            {
+              "id": "proxmox-68662",
+              "type": "line",
+              "title": "Presence",
+              "description": "Discrete state as reported by ipmi_exporter.",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "ipmi_sensor_state{proxmox_host!=\"\",name=~\"(?i)presence[ ]*\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "ipmi_sensor_state", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({id})"}
+                }
+              ],
+              "layout": {"x": 0, "w": 16, "y": 35, "h": 7, "i": 68662},
+              "config": {"show_legends": true}
+            },
+            {
+              "id": "proxmox-56",
+              "type": "line",
+              "title": "Status",
+              "description": "Discrete state as reported by ipmi_exporter.",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "ipmi_sensor_state{proxmox_host!=\"\",name=~\"(?i)status[ ]*\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "ipmi_sensor_state", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({id})"}
+                }
+              ],
+              "layout": {"x": 16, "w": 16, "y": 35, "h": 7, "i": 56},
+              "config": {"show_legends": true}
+            },
+            {
+              "id": "proxmox-63646",
+              "type": "line",
+              "title": "0.9V Pg",
+              "description": "Discrete state as reported by ipmi_exporter.",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "ipmi_sensor_state{proxmox_host!=\"\",name=~\"(?i)0[.]9v pg[ ]*\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "ipmi_sensor_state", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({id})"}
+                }
+              ],
+              "layout": {"x": 32, "w": 16, "y": 35, "h": 7, "i": 63646},
+              "config": {"show_legends": true}
+            },
+            {
+              "id": "proxmox-66181",
+              "type": "line",
+              "title": "1.1V Pg",
+              "description": "Discrete state as reported by ipmi_exporter.",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "ipmi_sensor_state{proxmox_host!=\"\",name=~\"(?i)1[.]1v pg[ ]*\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "ipmi_sensor_state", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({id})"}
+                }
+              ],
+              "layout": {"x": 0, "w": 16, "y": 42, "h": 7, "i": 66181},
+              "config": {"show_legends": true}
+            },
+            {
+              "id": "proxmox-14568",
+              "type": "line",
+              "title": "1.8V Pg",
+              "description": "Discrete state as reported by ipmi_exporter.",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "ipmi_sensor_state{proxmox_host!=\"\",name=~\"(?i)1[.]8v pg[ ]*\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "ipmi_sensor_state", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({id})"}
+                }
+              ],
+              "layout": {"x": 16, "w": 16, "y": 42, "h": 7, "i": 14568},
+              "config": {"show_legends": true}
+            },
+            {
+              "id": "proxmox-23780",
+              "type": "line",
+              "title": "3.3V Pg",
+              "description": "Discrete state as reported by ipmi_exporter.",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "ipmi_sensor_state{proxmox_host!=\"\",name=~\"(?i)3[.]3v pg[ ]*\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "ipmi_sensor_state", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({id})"}
+                }
+              ],
+              "layout": {"x": 32, "w": 16, "y": 42, "h": 7, "i": 23780},
+              "config": {"show_legends": true}
+            },
+            {
+              "id": "proxmox-83462",
+              "type": "line",
+              "title": "5V Cpu Pg",
+              "description": "Discrete state as reported by ipmi_exporter.",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "ipmi_sensor_state{proxmox_host!=\"\",name=~\"(?i)5v cpu pg[ ]*\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "ipmi_sensor_state", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({id})"}
+                }
+              ],
+              "layout": {"x": 0, "w": 16, "y": 49, "h": 7, "i": 83462},
+              "config": {"show_legends": true}
+            },
+            {
+              "id": "proxmox-99682",
+              "type": "line",
+              "title": "5V Io Pg",
+              "description": "Discrete state as reported by ipmi_exporter.",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "ipmi_sensor_state{proxmox_host!=\"\",name=~\"(?i)5v io pg[ ]*\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "ipmi_sensor_state", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({id})"}
+                }
+              ],
+              "layout": {"x": 16, "w": 16, "y": 49, "h": 7, "i": 99682},
+              "config": {"show_legends": true}
+            },
+            {
+              "id": "proxmox-33698",
+              "type": "line",
+              "title": "8V Pg",
+              "description": "Discrete state as reported by ipmi_exporter.",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "ipmi_sensor_state{proxmox_host!=\"\",name=~\"(?i)8v pg[ ]*\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "ipmi_sensor_state", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({id})"}
+                }
+              ],
+              "layout": {"x": 32, "w": 16, "y": 49, "h": 7, "i": 33698},
+              "config": {"show_legends": true}
+            },
+            {
+              "id": "proxmox-9269",
+              "type": "line",
+              "title": "Vcache 0 Pg",
+              "description": "Discrete state as reported by ipmi_exporter.",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "ipmi_sensor_state{proxmox_host!=\"\",name=~\"(?i)vcache 0 pg[ ]*\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "ipmi_sensor_state", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({id})"}
+                }
+              ],
+              "layout": {"x": 0, "w": 16, "y": 56, "h": 7, "i": 9269},
+              "config": {"show_legends": true}
+            },
+            {
+              "id": "proxmox-48078",
+              "type": "line",
+              "title": "Vcache 1 Pg",
+              "description": "Discrete state as reported by ipmi_exporter.",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "ipmi_sensor_state{proxmox_host!=\"\",name=~\"(?i)vcache 1 pg[ ]*\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "ipmi_sensor_state", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({id})"}
+                }
+              ],
+              "layout": {"x": 16, "w": 16, "y": 56, "h": 7, "i": 48078},
+              "config": {"show_legends": true}
+            },
+            {
+              "id": "proxmox-48860",
+              "type": "line",
+              "title": "Vcache 2 Pg",
+              "description": "Discrete state as reported by ipmi_exporter.",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "ipmi_sensor_state{proxmox_host!=\"\",name=~\"(?i)vcache 2 pg[ ]*\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "ipmi_sensor_state", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({id})"}
+                }
+              ],
+              "layout": {"x": 32, "w": 16, "y": 56, "h": 7, "i": 48860},
+              "config": {"show_legends": true}
+            },
+            {
+              "id": "proxmox-76822",
+              "type": "line",
+              "title": "Vcache 3 Pg",
+              "description": "Discrete state as reported by ipmi_exporter.",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "ipmi_sensor_state{proxmox_host!=\"\",name=~\"(?i)vcache 3 pg[ ]*\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "ipmi_sensor_state", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({id})"}
+                }
+              ],
+              "layout": {"x": 0, "w": 16, "y": 63, "h": 7, "i": 76822},
+              "config": {"show_legends": true}
+            },
+            {
+              "id": "proxmox-80904",
+              "type": "line",
+              "title": "Vcore 0 Pg",
+              "description": "Discrete state as reported by ipmi_exporter.",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "ipmi_sensor_state{proxmox_host!=\"\",name=~\"(?i)vcore 0 pg[ ]*\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "ipmi_sensor_state", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({id})"}
+                }
+              ],
+              "layout": {"x": 16, "w": 16, "y": 63, "h": 7, "i": 80904},
+              "config": {"show_legends": true}
+            },
+            {
+              "id": "proxmox-21464",
+              "type": "line",
+              "title": "Vcore 1 Pg",
+              "description": "Discrete state as reported by ipmi_exporter.",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "ipmi_sensor_state{proxmox_host!=\"\",name=~\"(?i)vcore 1 pg[ ]*\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "ipmi_sensor_state", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({id})"}
+                }
+              ],
+              "layout": {"x": 32, "w": 16, "y": 63, "h": 7, "i": 21464},
+              "config": {"show_legends": true}
+            },
+            {
+              "id": "proxmox-4355",
+              "type": "line",
+              "title": "Vcore 2 Pg",
+              "description": "Discrete state as reported by ipmi_exporter.",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "ipmi_sensor_state{proxmox_host!=\"\",name=~\"(?i)vcore 2 pg[ ]*\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "ipmi_sensor_state", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({id})"}
+                }
+              ],
+              "layout": {"x": 0, "w": 16, "y": 70, "h": 7, "i": 4355},
+              "config": {"show_legends": true}
+            },
+            {
+              "id": "proxmox-3642",
+              "type": "line",
+              "title": "Vcore 3 Pg",
+              "description": "Discrete state as reported by ipmi_exporter.",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "ipmi_sensor_state{proxmox_host!=\"\",name=~\"(?i)vcore 3 pg[ ]*\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "ipmi_sensor_state", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({id})"}
+                }
+              ],
+              "layout": {"x": 16, "w": 16, "y": 70, "h": 7, "i": 3642},
+              "config": {"show_legends": true}
+            }
+          ]
+        },
+        {
+          "tabId": "fans",
+          "name": "Fans",
+          "panels": [
+            {
+              "id": "proxmox-38873",
+              "type": "line",
+              "title": "Fan 1 Rpm",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "ipmi_fan_speed_rpm{proxmox_host!=\"\",name=~\"(?i)fan 1 rpm[ ]*\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "ipmi_fan_speed_rpm", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({id})"}
+                }
+              ],
+              "layout": {"x": 0, "w": 16, "y": 0, "h": 7, "i": 38873},
+              "config": {"show_legends": true, "unit": "custom", "unit_custom": "RPM"}
+            },
+            {
+              "id": "proxmox-15364",
+              "type": "line",
+              "title": "Fan 2 Rpm",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "ipmi_fan_speed_rpm{proxmox_host!=\"\",name=~\"(?i)fan 2 rpm[ ]*\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "ipmi_fan_speed_rpm", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({id})"}
+                }
+              ],
+              "layout": {"x": 16, "w": 16, "y": 0, "h": 7, "i": 15364},
+              "config": {"show_legends": true, "unit": "custom", "unit_custom": "RPM"}
+            },
+            {
+              "id": "proxmox-47382",
+              "type": "line",
+              "title": "Fan 3 Rpm",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "ipmi_fan_speed_rpm{proxmox_host!=\"\",name=~\"(?i)fan 3 rpm[ ]*\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "ipmi_fan_speed_rpm", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({id})"}
+                }
+              ],
+              "layout": {"x": 32, "w": 16, "y": 0, "h": 7, "i": 47382},
+              "config": {"show_legends": true, "unit": "custom", "unit_custom": "RPM"}
+            },
+            {
+              "id": "proxmox-22230",
+              "type": "line",
+              "title": "Fan 4 Rpm",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "ipmi_fan_speed_rpm{proxmox_host!=\"\",name=~\"(?i)fan 4 rpm[ ]*\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "ipmi_fan_speed_rpm", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({id})"}
+                }
+              ],
+              "layout": {"x": 0, "w": 16, "y": 7, "h": 7, "i": 22230},
+              "config": {"show_legends": true, "unit": "custom", "unit_custom": "RPM"}
+            },
+            {
+              "id": "proxmox-31832",
+              "type": "line",
+              "title": "Fan 5 Rpm",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "ipmi_fan_speed_rpm{proxmox_host!=\"\",name=~\"(?i)fan 5 rpm[ ]*\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "ipmi_fan_speed_rpm", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({id})"}
+                }
+              ],
+              "layout": {"x": 16, "w": 16, "y": 7, "h": 7, "i": 31832},
+              "config": {"show_legends": true, "unit": "custom", "unit_custom": "RPM"}
+            },
+            {
+              "id": "proxmox-19596",
+              "type": "line",
+              "title": "Fan 6 Rpm",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "ipmi_fan_speed_rpm{proxmox_host!=\"\",name=~\"(?i)fan 6 rpm[ ]*\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "ipmi_fan_speed_rpm", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({id})"}
+                }
+              ],
+              "layout": {"x": 32, "w": 16, "y": 7, "h": 7, "i": 19596},
+              "config": {"show_legends": true, "unit": "custom", "unit_custom": "RPM"}
+            }
+          ]
+        },
+        {
+          "tabId": "power",
+          "name": "Power",
+          "panels": [
+            {
+              "id": "proxmox-11749",
+              "type": "line",
+              "title": "System Level",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "ipmi_power_watts{proxmox_host!=\"\",name=~\"(?i)system level[ ]*\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "ipmi_power_watts", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({id})"}
+                }
+              ],
+              "layout": {"x": 0, "w": 16, "y": 0, "h": 7, "i": 11749},
+              "config": {"show_legends": true, "unit": "custom", "unit_custom": "W"}
+            },
+            {
+              "id": "proxmox-65984",
+              "type": "line",
+              "title": "Current",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "ipmi_current_amperes{proxmox_host!=\"\",name=~\"(?i)current[ ]*\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "ipmi_current_amperes", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({id})"}
+                }
+              ],
+              "layout": {"x": 16, "w": 16, "y": 0, "h": 7, "i": 65984},
+              "config": {"show_legends": true, "unit": "custom", "unit_custom": "A"}
+            },
+            {
+              "id": "proxmox-71508",
+              "type": "line",
+              "title": "Voltage",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "ipmi_voltage_volts{proxmox_host!=\"\",name=~\"(?i)voltage[ ]*\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "ipmi_voltage_volts", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({id})"}
+                }
+              ],
+              "layout": {"x": 32, "w": 16, "y": 0, "h": 7, "i": 71508},
+              "config": {"show_legends": true, "unit": "custom", "unit_custom": "V"}
+            }
+          ]
+        },
+        {
+          "tabId": "temperatures",
+          "name": "Temperatures",
+          "panels": [
+            {
+              "id": "proxmox-39679",
+              "type": "line",
+              "title": "Ambient Temp",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "ipmi_temperature_celsius{proxmox_host!=\"\",name=~\"(?i)ambient temp[ ]*\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "ipmi_temperature_celsius", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({id})"}
+                }
+              ],
+              "layout": {"x": 0, "w": 16, "y": 0, "h": 7, "i": 39679},
+              "config": {"show_legends": true, "unit": "custom", "unit_custom": "°C"}
+            },
+            {
+              "id": "proxmox-91690",
+              "type": "line",
+              "title": "Io1 Planar Temp",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "ipmi_temperature_celsius{proxmox_host!=\"\",name=~\"(?i)io1 planar temp[ ]*\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "ipmi_temperature_celsius", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({id})"}
+                }
+              ],
+              "layout": {"x": 16, "w": 16, "y": 0, "h": 7, "i": 91690},
+              "config": {"show_legends": true, "unit": "custom", "unit_custom": "°C"}
+            }
+          ]
+        }
+      ]
+    }
+  memory_metrics_dashboard.dashboard.json: |
+    {
+      "version": 5,
+      "title": "Memory Metrics",
+      "description": "Used, cached, and available memory on Proxmox hosts.",
+      "defaultDatetimeDuration": {
+        "type": "relative",
+        "relativeTimePeriod": "1h"
+      },
+      "variables": {
+        "list": [],
+        "showDynamicFilters": true
+      },
+      "tabs": [
+        {
+          "tabId": "overview",
+          "name": "Overview",
+          "panels": [
+            {
+              "id": "proxmox-97689",
+              "type": "line",
+              "title": "Memory Used",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "proxmox_node_memory_memused_bytes{proxmox_host!=\"\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_node_memory_memused_bytes", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host}"}
+                }
+              ],
+              "layout": {"h": 8, "w": 24, "x": 0, "y": 0, "i": 97689},
+              "config": {"show_legends": true, "unit": "bytes"}
+            },
+            {
+              "id": "proxmox-67866",
+              "type": "line",
+              "title": "Memory Available",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "proxmox_node_memory_memavailable_bytes{proxmox_host!=\"\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_node_memory_memavailable_bytes", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host}"}
+                }
+              ],
+              "layout": {"h": 8, "w": 24, "x": 24, "y": 0, "i": 67866},
+              "config": {"show_legends": true, "unit": "bytes"}
+            }
+          ]
+        }
+      ]
+    }
+  network_metrics_dashboard.dashboard.json: |
+    {
+      "version": 5,
+      "title": "Network Metrics",
+      "description": "Receive and transmit rates by Proxmox host and interface.",
+      "defaultDatetimeDuration": {
+        "type": "relative",
+        "relativeTimePeriod": "1h"
+      },
+      "variables": {
+        "list": [],
+        "showDynamicFilters": true
+      },
+      "tabs": [
+        {
+          "tabId": "overview",
+          "name": "Overview",
+          "panels": [
+            {
+              "id": "proxmox-80800",
+              "type": "line",
+              "title": "Network In",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "rate(proxmox_node_network_receive_bytes_total{proxmox_host!=\"\"}[5m])",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_node_network_receive_bytes_total", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {device}"}
+                }
+              ],
+              "layout": {"h": 8, "w": 24, "x": 0, "y": 0, "i": 80800},
+              "config": {"show_legends": true, "unit": "custom", "unit_custom": "B/s"}
+            },
+            {
+              "id": "proxmox-86264",
+              "type": "line",
+              "title": "Network Out",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "rate(proxmox_node_network_transmit_bytes_total{proxmox_host!=\"\"}[5m])",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_node_network_transmit_bytes_total", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {device}"}
+                }
+              ],
+              "layout": {"h": 8, "w": 24, "x": 24, "y": 0, "i": 86264},
+              "config": {"show_legends": true, "unit": "custom", "unit_custom": "B/s"}
+            }
+          ]
+        }
+      ]
+    }
+  proxmox_cpu_memory_overview.dashboard.json: |
+    {
+      "version": 5,
+      "title": "Proxmox System Details - CPU & Memory",
+      "description": "Host CPU and memory usage with VM CPU and host load.",
+      "defaultDatetimeDuration": {
+        "type": "relative",
+        "relativeTimePeriod": "1h"
+      },
+      "variables": {
+        "list": [],
+        "showDynamicFilters": true
+      },
+      "tabs": [
+        {
+          "tabId": "overview",
+          "name": "Overview",
+          "panels": [
+            {
+              "id": "proxmox-1",
+              "type": "metric",
+              "title": "System CPU Usage",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "proxmox_node_cpustat_cpu_percent{proxmox_host!=\"\"} * 100",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_node_cpustat_cpu_percent", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host}"}
+                }
+              ],
+              "layout": {"h": 8, "w": 24, "x": 0, "y": 0, "i": 1},
+              "config": {"show_legends": false, "unit": "percent"}
+            },
+            {
+              "id": "proxmox-5",
+              "type": "line",
+              "title": "Load Average",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "proxmox_node_cpustat_avg1_ratio{proxmox_host!=\"\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_node_cpustat_avg1_ratio", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / 1 min"}
+                },
+                {
+                  "query": "proxmox_node_cpustat_avg5_ratio{proxmox_host!=\"\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_node_cpustat_avg5_ratio", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / 5 min"}
+                },
+                {
+                  "query": "proxmox_node_cpustat_avg15_ratio{proxmox_host!=\"\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_node_cpustat_avg15_ratio", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / 15 min"}
+                }
+              ],
+              "layout": {"h": 8, "w": 24, "x": 24, "y": 0, "i": 5},
+              "config": {"show_legends": true}
+            },
+            {
+              "id": "proxmox-4",
+              "type": "line",
+              "title": "VM CPU Usage",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "proxmox_vm_cpu_percent{proxmox_host!=\"\"} * 100",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_vm_cpu_percent", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({vmid})"}
+                }
+              ],
+              "layout": {"h": 8, "w": 24, "x": 0, "y": 8, "i": 4},
+              "config": {"show_legends": true, "unit": "percent"}
+            },
+            {
+              "id": "proxmox-15",
+              "type": "gauge",
+              "title": "Memory Usage",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "proxmox_node_memory_memused_bytes{proxmox_host!=\"\"} / proxmox_node_memory_memtotal_bytes{proxmox_host!=\"\"} * 100",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_node_memory_memused_bytes", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host}"}
+                }
+              ],
+              "layout": {"h": 12, "w": 16, "x": 32, "y": 8, "i": 15},
+              "config": {"show_legends": true, "unit": "percent", "y_axis_min": 0, "y_axis_max": 100}
+            },
+            {
+              "id": "proxmox-9",
+              "type": "metric",
+              "title": "Memory Usage %",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "proxmox_node_memory_memused_bytes{proxmox_host!=\"\"} / proxmox_node_memory_memtotal_bytes{proxmox_host!=\"\"} * 100",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_node_memory_memused_bytes", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host}"}
+                }
+              ],
+              "layout": {"h": 8, "w": 16, "x": 0, "y": 16, "i": 9},
+              "config": {"show_legends": false, "unit": "percent"}
+            },
+            {
+              "id": "proxmox-10",
+              "type": "metric",
+              "title": "Total Memory",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "proxmox_node_memory_memtotal_bytes{proxmox_host!=\"\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_node_memory_memtotal_bytes", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host}"}
+                }
+              ],
+              "layout": {"h": 8, "w": 16, "x": 16, "y": 16, "i": 10},
+              "config": {"show_legends": false, "unit": "bytes"}
+            },
+            {
+              "id": "proxmox-11",
+              "type": "metric",
+              "title": "Memory Used",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "proxmox_node_memory_memused_bytes{proxmox_host!=\"\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_node_memory_memused_bytes", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host}"}
+                }
+              ],
+              "layout": {"h": 8, "w": 16, "x": 32, "y": 20, "i": 11},
+              "config": {"show_legends": false, "unit": "bytes"}
+            },
+            {
+              "id": "proxmox-12",
+              "type": "line",
+              "title": "Memory Usage Over Time",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "proxmox_node_memory_memused_bytes{proxmox_host!=\"\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_node_memory_memused_bytes", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / used"}
+                },
+                {
+                  "query": "proxmox_node_memory_memfree_bytes{proxmox_host!=\"\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_node_memory_memfree_bytes", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / free"}
+                },
+                {
+                  "query": "proxmox_node_memory_memavailable_bytes{proxmox_host!=\"\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_node_memory_memavailable_bytes", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / available"}
+                }
+              ],
+              "layout": {"h": 8, "w": 24, "x": 0, "y": 24, "i": 12},
+              "config": {"show_legends": true, "unit": "bytes"}
+            },
+            {
+              "id": "proxmox-13",
+              "type": "line",
+              "title": "Shared Memory",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "proxmox_node_memory_memshared_bytes{proxmox_host!=\"\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_node_memory_memshared_bytes", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host}"}
+                }
+              ],
+              "layout": {"h": 8, "w": 24, "x": 24, "y": 28, "i": 13},
+              "config": {"show_legends": true, "unit": "bytes"}
+            }
+          ]
+        }
+      ]
+    }
+  proxmox_metrics_dashboard.dashboard.json: |
+    {
+      "version": 5,
+      "title": "Proxmox Metrics",
+      "description": "CPU, memory, storage and network trends on Proxmox hosts.",
+      "defaultDatetimeDuration": {
+        "type": "relative",
+        "relativeTimePeriod": "1h"
+      },
+      "variables": {
+        "list": [],
+        "showDynamicFilters": true
+      },
+      "tabs": [
+        {
+          "tabId": "overview",
+          "name": "Overview",
+          "panels": [
+            {
+              "id": "proxmox-89410",
+              "type": "line",
+              "title": "CPU Usage (System)",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "100 * rate(proxmox_node_cpustat_system_seconds_total{proxmox_host!=\"\"}[5m]) / (rate(proxmox_node_cpustat_user_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_nice_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_system_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_idle_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_iowait_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_irq_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_softirq_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_steal_seconds_total{proxmox_host!=\"\"}[5m]))",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_node_cpustat_system_seconds_total", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host}"}
+                }
+              ],
+              "layout": {"h": 8, "w": 16, "x": 0, "y": 0, "i": 89410},
+              "config": {"show_legends": true, "unit": "percent"}
+            },
+            {
+              "id": "proxmox-2376",
+              "type": "line",
+              "title": "CPU Usage (User)",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "100 * rate(proxmox_node_cpustat_user_seconds_total{proxmox_host!=\"\"}[5m]) / (rate(proxmox_node_cpustat_user_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_nice_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_system_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_idle_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_iowait_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_irq_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_softirq_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_steal_seconds_total{proxmox_host!=\"\"}[5m]))",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_node_cpustat_user_seconds_total", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host}"}
+                }
+              ],
+              "layout": {"h": 8, "w": 16, "x": 16, "y": 0, "i": 2376},
+              "config": {"show_legends": true, "unit": "percent"}
+            },
+            {
+              "id": "proxmox-23970",
+              "type": "line",
+              "title": "Memory Used",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "proxmox_node_memory_memused_bytes{proxmox_host!=\"\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_node_memory_memused_bytes", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host}"}
+                }
+              ],
+              "layout": {"h": 8, "w": 16, "x": 32, "y": 0, "i": 23970},
+              "config": {"show_legends": true, "unit": "bytes"}
+            },
+            {
+              "id": "proxmox-79334",
+              "type": "line",
+              "title": "Memory Available",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "proxmox_node_memory_memavailable_bytes{proxmox_host!=\"\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_node_memory_memavailable_bytes", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host}"}
+                }
+              ],
+              "layout": {"h": 8, "w": 16, "x": 0, "y": 9, "i": 79334},
+              "config": {"show_legends": true, "unit": "bytes"}
+            },
+            {
+              "id": "proxmox-74993",
+              "type": "line",
+              "title": "Disk Used",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "proxmox_node_blockstat_used_bytes{proxmox_host!=\"\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_node_blockstat_used_bytes", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / root"}
+                },
+                {
+                  "query": "proxmox_storage_used_bytes{proxmox_host!=\"\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_storage_used_bytes", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {storage}"}
+                }
+              ],
+              "layout": {"h": 8, "w": 16, "x": 16, "y": 9, "i": 74993},
+              "config": {"show_legends": true, "unit": "bytes"}
+            },
+            {
+              "id": "proxmox-19283",
+              "type": "line",
+              "title": "Disk Free",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "proxmox_node_blockstat_bavail_bytes{proxmox_host!=\"\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_node_blockstat_bavail_bytes", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / root"}
+                },
+                {
+                  "query": "proxmox_storage_avail_bytes{proxmox_host!=\"\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_storage_avail_bytes", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {storage}"}
+                }
+              ],
+              "layout": {"h": 8, "w": 16, "x": 32, "y": 9, "i": 19283},
+              "config": {"show_legends": true, "unit": "bytes"}
+            },
+            {
+              "id": "proxmox-29475",
+              "type": "line",
+              "title": "Network In",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "rate(proxmox_node_network_receive_bytes_total{proxmox_host!=\"\"}[5m])",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_node_network_receive_bytes_total", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {device}"}
+                }
+              ],
+              "layout": {"h": 8, "w": 16, "x": 0, "y": 18, "i": 29475},
+              "config": {"show_legends": true, "unit": "custom", "unit_custom": "B/s"}
+            },
+            {
+              "id": "proxmox-45329",
+              "type": "line",
+              "title": "Network Out",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "rate(proxmox_node_network_transmit_bytes_total{proxmox_host!=\"\"}[5m])",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_node_network_transmit_bytes_total", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {device}"}
+                }
+              ],
+              "layout": {"h": 8, "w": 16, "x": 16, "y": 18, "i": 45329},
+              "config": {"show_legends": true, "unit": "custom", "unit_custom": "B/s"}
+            }
+          ]
+        }
+      ]
+    }
+  proxmox_storage_health.dashboard.json: |
+    {
+      "version": 5,
+      "title": "Proxmox Storage Health",
+      "description": "Proxmox storage capacity and SMART readings from RAID drive slots.",
+      "defaultDatetimeDuration": {
+        "type": "relative",
+        "relativeTimePeriod": "1h"
+      },
+      "variables": {
+        "list": [],
+        "showDynamicFilters": true
+      },
+      "tabs": [
+        {
+          "tabId": "overview",
+          "name": "Overview",
+          "panels": [
+            {
+              "id": "proxmox-5",
+              "type": "gauge",
+              "title": "Storage capacity remaining by pool",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "proxmox_storage_avail_bytes{proxmox_host!=\"\"} / proxmox_storage_total_bytes{proxmox_host!=\"\"} * 100",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_storage_avail_bytes", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {storage}"}
+                }
+              ],
+              "layout": {"h": 10, "w": 36, "x": 0, "y": 0, "i": 5},
+              "config": {"show_legends": true, "unit": "percent", "y_axis_min": 0, "y_axis_max": 100}
+            },
+            {
+              "id": "proxmox-10",
+              "type": "metric",
+              "title": "Reallocated sectors",
+              "description": "Raw SMART reallocated sector count reported by each SSD.",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "smart_data_dev_sda{proxmox_host!=\"\",attribute=~\"reallocated_sector_ct\",field=\"raw\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "smart_data_dev_sda", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / slot {slot} / sectors"}
+                }
+              ],
+              "layout": {"h": 8, "w": 12, "x": 36, "y": 0, "i": 10},
+              "config": {"show_legends": false}
+            },
+            {
+              "id": "proxmox-8",
+              "type": "metric",
+              "title": "Unused reserved NAND blocks",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "smart_data_dev_sda{proxmox_host!=\"\",attribute=~\"unused_reserve_nand_blk|unused_rsvd_blk_cnt_tot\",field=\"raw\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "smart_data_dev_sda", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / slot {slot}"}
+                }
+              ],
+              "layout": {"h": 8, "w": 8, "x": 40, "y": 8, "i": 8},
+              "config": {"show_legends": false}
+            },
+            {
+              "id": "proxmox-6",
+              "type": "gauge",
+              "title": "SSD temperature",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "smart_data_dev_sda{proxmox_host!=\"\",attribute=~\"temp_c\",field=\"value\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "smart_data_dev_sda", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / slot {slot}"}
+                }
+              ],
+              "layout": {"h": 8, "w": 16, "x": 0, "y": 10, "i": 6},
+              "config": {"show_legends": true, "unit": "custom", "unit_custom": "°C"}
+            },
+            {
+              "id": "proxmox-7",
+              "type": "gauge",
+              "title": "SSD lifetime remaining",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "smart_data_dev_sda{proxmox_host!=\"\",attribute=~\"percent_lifetime_remain\",field=\"value\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "smart_data_dev_sda", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / slot {slot}"}
+                }
+              ],
+              "layout": {"h": 8, "w": 16, "x": 16, "y": 10, "i": 7},
+              "config": {"show_legends": true, "unit": "percent", "y_axis_min": 0, "y_axis_max": 100}
+            },
+            {
+              "id": "proxmox-2",
+              "type": "metric",
+              "title": "Drive health status",
+              "description": "1 = passed, 0 = failed, -1 = unknown.",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "smart_data_dev_sda{proxmox_host!=\"\",attribute=~\"health\",field=\"value\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "smart_data_dev_sda", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / slot {slot}"}
+                }
+              ],
+              "layout": {"h": 8, "w": 12, "x": 36, "y": 16, "i": 2},
+              "config": {"show_legends": false}
+            },
+            {
+              "id": "proxmox-13",
+              "type": "line",
+              "title": "Average block erase count",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "smart_data_dev_sda{proxmox_host!=\"\",attribute=~\"ave_block_erase_count|avg_block_erase_count\",field=\"raw\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "smart_data_dev_sda", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / slot {slot}"}
+                }
+              ],
+              "layout": {"h": 8, "w": 16, "x": 0, "y": 18, "i": 13},
+              "config": {"show_legends": true}
+            },
+            {
+              "id": "proxmox-9",
+              "type": "metric",
+              "title": "Drive power-on time",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "smart_data_dev_sda{proxmox_host!=\"\",attribute=~\"power_on_hours\",field=\"raw\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "smart_data_dev_sda", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / slot {slot}"}
+                }
+              ],
+              "layout": {"h": 8, "w": 16, "x": 16, "y": 18, "i": 9},
+              "config": {"show_legends": false, "unit": "custom", "unit_custom": "hours"}
+            },
+            {
+              "id": "proxmox-11",
+              "type": "line",
+              "title": "SSD program failures (normalized)",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "smart_data_dev_sda{proxmox_host!=\"\",attribute=~\"program_fail_count\",field=\"value\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "smart_data_dev_sda", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / slot {slot}"}
+                }
+              ],
+              "layout": {"h": 8, "w": 16, "x": 0, "y": 26, "i": 11},
+              "config": {"show_legends": true}
+            },
+            {
+              "id": "proxmox-12",
+              "type": "line",
+              "title": "SSD erase failures (normalized)",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "smart_data_dev_sda{proxmox_host!=\"\",attribute=~\"erase_fail_count\",field=\"value\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "smart_data_dev_sda", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / slot {slot}"}
+                }
+              ],
+              "layout": {"h": 8, "w": 16, "x": 16, "y": 26, "i": 12},
+              "config": {"show_legends": true}
+            }
+          ]
+        }
+      ]
+    }
+  proxmox_system_summary.dashboard.json: |
+    {
+      "version": 5,
+      "title": "Proxmox System Overview",
+      "description": "Host, storage and virtual machine performance on the Proxmox platform.",
+      "defaultDatetimeDuration": {
+        "type": "relative",
+        "relativeTimePeriod": "1h"
+      },
+      "variables": {
+        "list": [],
+        "showDynamicFilters": true
+      },
+      "tabs": [
+        {
+          "tabId": "overview",
+          "name": "Overview",
+          "panels": [
+            {
+              "id": "proxmox-6",
+              "type": "line",
+              "title": "Node CPU usage over time",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "proxmox_node_cpustat_cpu_percent{proxmox_host!=\"\"} * 100",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_node_cpustat_cpu_percent", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host}"}
+                }
+              ],
+              "layout": {"h": 8, "w": 24, "x": 0, "y": 0, "i": 6},
+              "config": {"show_legends": true, "unit": "percent"}
+            },
+            {
+              "id": "proxmox-7",
+              "type": "line",
+              "title": "Node memory usage over time",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "proxmox_node_memory_memused_bytes{proxmox_host!=\"\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_node_memory_memused_bytes", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / used"}
+                },
+                {
+                  "query": "proxmox_node_memory_memfree_bytes{proxmox_host!=\"\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_node_memory_memfree_bytes", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / free"}
+                },
+                {
+                  "query": "proxmox_node_memory_memavailable_bytes{proxmox_host!=\"\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_node_memory_memavailable_bytes", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / available"}
+                }
+              ],
+              "layout": {"h": 8, "w": 24, "x": 24, "y": 0, "i": 7},
+              "config": {"show_legends": true, "unit": "bytes"}
+            },
+            {
+              "id": "proxmox-21",
+              "type": "metric",
+              "title": "Node CPU usage",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "proxmox_node_cpustat_cpu_percent{proxmox_host!=\"\"} * 100",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_node_cpustat_cpu_percent", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host}"}
+                }
+              ],
+              "layout": {"h": 6, "w": 8, "x": 0, "y": 8, "i": 21},
+              "config": {"show_legends": false, "unit": "percent"}
+            },
+            {
+              "id": "proxmox-22",
+              "type": "metric",
+              "title": "Node memory usage",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "proxmox_node_memory_memused_bytes{proxmox_host!=\"\"} / proxmox_node_memory_memtotal_bytes{proxmox_host!=\"\"} * 100",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_node_memory_memused_bytes", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host}"}
+                }
+              ],
+              "layout": {"h": 6, "w": 8, "x": 8, "y": 8, "i": 22},
+              "config": {"show_legends": false, "unit": "percent"}
+            },
+            {
+              "id": "proxmox-24",
+              "type": "metric",
+              "title": "Node load average",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "proxmox_node_cpustat_avg1_ratio{proxmox_host!=\"\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_node_cpustat_avg1_ratio", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host}"}
+                }
+              ],
+              "layout": {"h": 6, "w": 8, "x": 24, "y": 8, "i": 24},
+              "config": {"show_legends": false}
+            },
+            {
+              "id": "proxmox-25",
+              "type": "metric",
+              "title": "Node uptime",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "proxmox_node_uptime_seconds{proxmox_host!=\"\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_node_uptime_seconds", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host}"}
+                }
+              ],
+              "layout": {"h": 6, "w": 16, "x": 32, "y": 8, "i": 25},
+              "config": {"show_legends": false, "unit": "seconds"}
+            },
+            {
+              "id": "proxmox-8",
+              "type": "line",
+              "title": "Node CPU time breakdown",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "100 * rate(proxmox_node_cpustat_user_seconds_total{proxmox_host!=\"\"}[5m]) / (rate(proxmox_node_cpustat_user_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_nice_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_system_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_idle_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_iowait_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_irq_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_softirq_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_steal_seconds_total{proxmox_host!=\"\"}[5m]))",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_node_cpustat_user_seconds_total", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / user"}
+                },
+                {
+                  "query": "100 * rate(proxmox_node_cpustat_system_seconds_total{proxmox_host!=\"\"}[5m]) / (rate(proxmox_node_cpustat_user_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_nice_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_system_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_idle_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_iowait_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_irq_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_softirq_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_steal_seconds_total{proxmox_host!=\"\"}[5m]))",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_node_cpustat_system_seconds_total", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / system"}
+                },
+                {
+                  "query": "100 * rate(proxmox_node_cpustat_iowait_seconds_total{proxmox_host!=\"\"}[5m]) / (rate(proxmox_node_cpustat_user_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_nice_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_system_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_idle_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_iowait_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_irq_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_softirq_seconds_total{proxmox_host!=\"\"}[5m]) + rate(proxmox_node_cpustat_steal_seconds_total{proxmox_host!=\"\"}[5m]))",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_node_cpustat_iowait_seconds_total", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / iowait"}
+                }
+              ],
+              "layout": {"h": 8, "w": 24, "x": 0, "y": 14, "i": 8},
+              "config": {"show_legends": true, "unit": "percent"}
+            },
+            {
+              "id": "proxmox-9",
+              "type": "bar_gauge",
+              "title": "Storage utilization by pool",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "proxmox_storage_used_bytes{proxmox_host!=\"\"} / proxmox_storage_total_bytes{proxmox_host!=\"\"} * 100",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_storage_used_bytes", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {storage}"}
+                }
+              ],
+              "layout": {"h": 8, "w": 24, "x": 24, "y": 14, "i": 9},
+              "config": {"show_legends": true, "unit": "percent", "y_axis_min": 0, "y_axis_max": 100}
+            },
+            {
+              "id": "proxmox-10",
+              "type": "line",
+              "title": "Storage capacity over time",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "proxmox_storage_used_bytes{proxmox_host!=\"\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_storage_used_bytes", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {storage} / used"}
+                },
+                {
+                  "query": "proxmox_storage_avail_bytes{proxmox_host!=\"\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_storage_avail_bytes", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {storage} / available"}
+                }
+              ],
+              "layout": {"h": 8, "w": 24, "x": 0, "y": 22, "i": 10},
+              "config": {"show_legends": true, "unit": "bytes"}
+            },
+            {
+              "id": "proxmox-11",
+              "type": "bar_gauge",
+              "title": "Total storage capacity",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "proxmox_storage_total_bytes{proxmox_host!=\"\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_storage_total_bytes", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {storage}"}
+                }
+              ],
+              "layout": {"h": 8, "w": 24, "x": 24, "y": 22, "i": 11},
+              "config": {"show_legends": true, "unit": "bytes"}
+            },
+            {
+              "id": "proxmox-13",
+              "type": "line",
+              "title": "VM CPU usage",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "proxmox_vm_cpu_percent{proxmox_host!=\"\"} * 100",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_vm_cpu_percent", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({vmid})"}
+                }
+              ],
+              "layout": {"h": 8, "w": 24, "x": 12, "y": 30, "i": 13},
+              "config": {"show_legends": true, "unit": "percent"}
+            },
+            {
+              "id": "proxmox-15",
+              "type": "bar_gauge",
+              "title": "VM uptime (days)",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "proxmox_vm_uptime_seconds{proxmox_host!=\"\"} / 86400",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_vm_uptime_seconds", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({vmid})"}
+                }
+              ],
+              "layout": {"h": 8, "w": 12, "x": 36, "y": 30, "i": 15},
+              "config": {"show_legends": true, "unit": "custom", "unit_custom": "days"}
+            },
+            {
+              "id": "proxmox-14",
+              "type": "line",
+              "title": "VM memory usage",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "proxmox_vm_mem_bytes{proxmox_host!=\"\"}",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_vm_mem_bytes", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({vmid})"}
+                }
+              ],
+              "layout": {"h": 8, "w": 24, "x": 0, "y": 38, "i": 14},
+              "config": {"show_legends": true, "unit": "bytes"}
+            },
+            {
+              "id": "proxmox-16",
+              "type": "line",
+              "title": "VM disk read rate",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "rate(proxmox_vm_blockstat_scsi0_rd_bytes_total{proxmox_host!=\"\"}[5m])",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_vm_blockstat_scsi0_rd_bytes_total", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({vmid})"}
+                }
+              ],
+              "layout": {"h": 8, "w": 24, "x": 24, "y": 38, "i": 16},
+              "config": {"show_legends": true, "unit": "custom", "unit_custom": "B/s"}
+            },
+            {
+              "id": "proxmox-17",
+              "type": "line",
+              "title": "VM disk write rate",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "rate(proxmox_vm_blockstat_scsi0_wr_bytes_total{proxmox_host!=\"\"}[5m])",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_vm_blockstat_scsi0_wr_bytes_total", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({vmid})"}
+                }
+              ],
+              "layout": {"h": 8, "w": 24, "x": 0, "y": 46, "i": 17},
+              "config": {"show_legends": true, "unit": "custom", "unit_custom": "B/s"}
+            },
+            {
+              "id": "proxmox-18",
+              "type": "line",
+              "title": "Network receive rate",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "rate(proxmox_node_network_receive_bytes_total{proxmox_host!=\"\"}[5m])",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_node_network_receive_bytes_total", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {device}"}
+                }
+              ],
+              "layout": {"h": 8, "w": 24, "x": 24, "y": 46, "i": 18},
+              "config": {"show_legends": true, "unit": "custom", "unit_custom": "B/s"}
+            },
+            {
+              "id": "proxmox-19",
+              "type": "line",
+              "title": "Network transmit rate",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "rate(proxmox_node_network_transmit_bytes_total{proxmox_host!=\"\"}[5m])",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_node_network_transmit_bytes_total", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {device}"}
+                }
+              ],
+              "layout": {"h": 8, "w": 24, "x": 0, "y": 54, "i": 19},
+              "config": {"show_legends": true, "unit": "custom", "unit_custom": "B/s"}
+            },
+            {
+              "id": "proxmox-20",
+              "type": "line",
+              "title": "VM disk IOPS",
+              "description": "",
+              "queryType": "promql",
+              "queries": [
+                {
+                  "query": "rate(proxmox_vm_blockstat_scsi0_rd_operations_total{proxmox_host!=\"\"}[5m])",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_vm_blockstat_scsi0_rd_operations_total", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({vmid}) / read"}
+                },
+                {
+                  "query": "rate(proxmox_vm_blockstat_scsi0_wr_operations_total{proxmox_host!=\"\"}[5m])",
+                  "customQuery": true,
+                  "fields": {"stream": "proxmox_vm_blockstat_scsi0_wr_operations_total", "stream_type": "metrics", "x": [], "y": [], "z": [], "breakdown": [], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}},
+                  "config": {"promql_legend": "{proxmox_host} / {name} ({vmid}) / write"}
+                }
+              ],
+              "layout": {"h": 8, "w": 24, "x": 24, "y": 54, "i": 20},
+              "config": {"show_legends": true, "unit": "custom", "unit_custom": "IOPS"}
+            }
+          ]
+        }
+      ]
+    }
