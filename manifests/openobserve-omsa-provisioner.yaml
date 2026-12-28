@@ -1,0 +1,267 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: proxmox-omsa-openobserve
+  namespace: openobserve
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: proxmox-omsa-openobserve-script
+  namespace: openobserve
+data:
+  provision.py: |
+    """Reconcile the Proxmox ingest credential into its dedicated Vault record."""
+
+    import base64
+    import json
+    import os
+    import re
+    import secrets
+    import ssl
+    import sys
+    import time
+    from pathlib import Path
+    from urllib.error import HTTPError, URLError
+    from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
+
+
+    class NoRedirect(HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            return None
+
+
+    OPENER = build_opener(ProxyHandler({}), NoRedirect())
+
+
+    class ProvisionError(Exception):
+        pass
+
+
+    def request(method, url, label, headers=None, payload=None, expected=(200,), read_body=True):
+        headers = dict(headers or {})
+        if payload is not None:
+            headers["Content-Type"] = "application/json"
+            payload = json.dumps(payload).encode()
+        try:
+            with OPENER.open(Request(url, method=method, headers=headers, data=payload), timeout=15) as response:
+                status = response.status
+                body = response.read(262145) if read_body else b""
+        except HTTPError as exc:
+            status, body = exc.code, b""
+        except (OSError, URLError):
+            raise ProvisionError("{} could not reach the service".format(label)) from None
+        if status not in expected:
+            raise ProvisionError("{} returned HTTP {}".format(label, status))
+        if len(body) > 262144:
+            raise ProvisionError("{} returned an oversized response".format(label))
+        try:
+            return status, json.loads(body) if body else {}
+        except ValueError:
+            raise ProvisionError("{} returned invalid JSON".format(label)) from None
+
+
+    def basic_auth(username, token):
+        value = base64.b64encode("{}:{}".format(username, token).encode()).decode()
+        return {"Authorization": "Basic " + value}
+
+
+    def created_token(document):
+        keys = {"token", "api_token", "auth_token", "access_token"}
+        if isinstance(document, dict):
+            for key, value in document.items():
+                if key in keys and isinstance(value, str) and re.fullmatch(r"[!-~]+", value):
+                    yield value
+                else:
+                    yield from created_token(value)
+        elif isinstance(document, list):
+            for value in document:
+                yield from created_token(value)
+
+
+    def wait_for_openobserve(api, admin_headers):
+        for attempt in range(1, 19):
+            try:
+                request("GET", api + "/streams?type=logs", "OpenObserve router readiness",
+                        admin_headers, read_body=False)
+                return
+            except ProvisionError as exc:
+                if attempt == 18:
+                    raise ProvisionError("Timed out waiting for OpenObserve: {}".format(exc)) from None
+                print("Waiting for the authenticated OpenObserve API ({}/18)".format(attempt), flush=True)
+                time.sleep(5)
+
+
+    def reconcile():
+        vault = os.environ["VAULT_ADDR"].rstrip("/")
+        endpoint = vault + "/v1/secret/data/proxmox-omsa-openobserve"
+        api = os.environ["OPENOBSERVE_URL"].rstrip("/") + "/api/default"
+        generation = os.environ["CREDENTIAL_GENERATION"]
+        if not re.fullmatch(r"[a-z0-9-]{1,16}", generation):
+            raise ProvisionError("Credential generation must use 1–16 lowercase letters, digits or hyphens")
+        ca = Path("/run/omsa-ca/tls.crt").read_text()
+        ssl.create_default_context(cadata=ca)
+        ssl.create_default_context(cafile="/run/omsa-ingress/tls.crt")
+        admin_headers = {"Authorization": os.environ["OO_ADMIN_AUTH_HEADER"]}
+        wait_for_openobserve(api, admin_headers)
+        jwt = Path("/var/run/omsa-vault/token").read_text().strip()
+        _, auth = request("POST", vault + "/v1/auth/kubernetes/login", "Vault login", payload={
+            "role": "proxmox-omsa-openobserve-writer",
+            "jwt": jwt,
+        })
+        vault_headers = {"X-Vault-Token": auth["auth"]["client_token"]}
+        status, current = request("GET", endpoint, "Vault record read", vault_headers, expected=(200, 404))
+        if status == 200:
+            record = current["data"]["data"]
+            version = current["data"]["metadata"]["version"]
+        else:
+            record, version = {}, 0
+
+        username = record.get("openobserve_username")
+        token = record.get("openobserve_token")
+        prefix = "proxmox-omsa-{}-".format(generation)
+        if record.get("generation") == generation and isinstance(username, str) and username.startswith(prefix) and token:
+            status, _ = request(
+                "GET", api + "/streams?type=logs", "OpenObserve credential check",
+                basic_auth(username, token), expected=(200, 401, 403), read_body=False,
+            )
+            if status == 200:
+                if record.get("openobserve_ca_pem") == ca:
+                    print("OpenObserve credential and CA already current in Vault")
+                else:
+                    request("POST", endpoint, "Vault CA update", vault_headers, payload={
+                        "options": {"cas": version}, "data": {**record, "openobserve_ca_pem": ca},
+                    })
+                    print("Updated the OpenObserve public CA in Vault")
+                return
+
+        username = prefix + secrets.token_hex(6) + "@suncoast.systems"
+        _, created = request(
+            "POST", api + "/service_accounts", "OpenObserve service-account creation",
+            admin_headers,
+            {"email": username, "first_name": "Proxmox", "last_name": "OMSA"}, expected=(200, 201),
+        )
+        tokens = set(created_token(created))
+        if len(tokens) != 1:
+            raise ProvisionError("OpenObserve did not return one service-account token")
+        token = tokens.pop()
+        request("GET", api + "/streams?type=logs", "New OpenObserve credential check",
+                basic_auth(username, token), read_body=False)
+        request("POST", endpoint, "Vault credential write", vault_headers, payload={
+            "options": {"cas": version},
+            "data": {
+                "generation": generation,
+                "openobserve_username": username,
+                "openobserve_token": token,
+                "openobserve_ca_pem": ca,
+            },
+        })
+        print("Stored a verified OpenObserve service-account credential and public CA in Vault")
+
+
+    if __name__ == "__main__":
+        try:
+            reconcile()
+        except ProvisionError as exc:
+            print(str(exc), file=sys.stderr)
+            sys.exit(1)
+        except (KeyError, TypeError, ValueError, OSError):
+            print("Invalid provisioning configuration or unexpected service response", file=sys.stderr)
+            sys.exit(1)
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: proxmox-omsa-openobserve-sync
+  namespace: openobserve
+  annotations:
+    argocd.argoproj.io/sync-options: Force=true,Replace=true
+    argocd.argoproj.io/sync-wave: '1'
+spec:
+  activeDeadlineSeconds: 420
+  backoffLimit: 1
+  template:
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: provision
+          image: python:3.12-alpine
+          command:
+            - python3
+            - -B
+            - /opt/provision/provision.py
+          env:
+            - name: VAULT_ADDR
+              value: http://vault.vault.svc.cluster.local:8200
+            - name: OPENOBSERVE_URL
+              value: http://openobserve-router.openobserve.svc.cluster.local:5080
+            - name: CREDENTIAL_GENERATION
+              value: v1
+            - name: OO_ADMIN_AUTH_HEADER
+              valueFrom:
+                secretKeyRef:
+                  key: OO_AUTH_HEADER
+                  name: oo-auth
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+          resources:
+            limits:
+              cpu: 250m
+              memory: 128Mi
+            requests:
+              cpu: 25m
+              memory: 32Mi
+          volumeMounts:
+            - mountPath: /opt/provision
+              name: script
+              readOnly: true
+            - mountPath: /var/run/omsa-vault
+              name: vault-identity
+              readOnly: true
+            - mountPath: /run/omsa-ca
+              name: ca
+              readOnly: true
+            - mountPath: /run/omsa-ingress
+              name: ingress-cert
+              readOnly: true
+      restartPolicy: Never
+      securityContext:
+        fsGroup: 65532
+        runAsGroup: 65532
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      serviceAccountName: proxmox-omsa-openobserve
+      volumes:
+        - configMap:
+            name: proxmox-omsa-openobserve-script
+          name: script
+        - name: vault-identity
+          projected:
+            defaultMode: 288
+            sources:
+              - serviceAccountToken:
+                  audience: vault
+                  expirationSeconds: 600
+                  path: token
+        - name: ca
+          secret:
+            items:
+              - key: tls.crt
+                path: tls.crt
+            secretName: openobserve-proxmox-ca
+        - name: ingress-cert
+          secret:
+            items:
+              - key: tls.crt
+                path: tls.crt
+            secretName: openobserve-proxmox-metrics-tls
+    metadata:
+      annotations:
+        linkerd.io/inject: disabled
